@@ -115,7 +115,14 @@ const parseDoctorQueryParam = (rawValue) => {
 export default function NewAppointment() {
   const { user } = useContext(AuthContext);
   const location = useLocation();
-  const [appointment, setAppointment] = useState({ doctorId: "", patientId: "", date: "", time: "" });
+  const userPatientId = normalizeIdValue(getPatientValue(user));
+  const isPatient = String(user?.role || "").toUpperCase() === "PATIENT";
+  const [appointment, setAppointment] = useState({
+    doctorId: "",
+    patientId: isPatient ? userPatientId : "",
+    date: "",
+    time: "",
+  });
   const [doctors, setDoctors] = useState([]);
   const [patients, setPatients] = useState([]);
   const [loadingData, setLoadingData] = useState(true);
@@ -137,17 +144,24 @@ export default function NewAppointment() {
     let mounted = true;
     const loadData = async () => {
       try {
-        const [doctorResponse, patientResponse] = await Promise.all([getDoctors(), getPatients()]);
-        if (!mounted) return;
-
+        const doctorResponse = await getDoctors();
         const doctorsData = Array.isArray(doctorResponse) ? doctorResponse : [];
-        const patientsData = Array.isArray(patientResponse) ? patientResponse : [];
+        let patientsData = [];
+
+        if (!isPatient) {
+          const patientResponse = await getPatients();
+          patientsData = Array.isArray(patientResponse) ? patientResponse : [];
+        }
+
+        if (!mounted) return;
 
         setDoctors(doctorsData);
         setPatients(patientsData);
 
-        if (doctorsData.length === 0 || patientsData.length === 0) {
-          setFetchError("Unable to load doctor or patient data from the database.");
+        if (doctorsData.length === 0) {
+          setFetchError("Unable to load doctor data from the database.");
+        } else if (!isPatient && patientsData.length === 0) {
+          setFetchError("Unable to load patient data from the database.");
         }
       } catch (err) {
         console.error("Failed to load doctor or patient data", err);
@@ -168,7 +182,13 @@ export default function NewAppointment() {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [isPatient]);
+
+  useEffect(() => {
+    if (isPatient && userPatientId) {
+      setAppointment((prev) => ({ ...prev, patientId: userPatientId }));
+    }
+  }, [isPatient, userPatientId]);
 
   useEffect(() => {
     if (!appointment.doctorId || doctors.length === 0) return;
@@ -265,29 +285,41 @@ export default function NewAppointment() {
                 {message && <div className="rounded-3xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700">{message}</div>}
 
                 <div className="grid gap-6 sm:grid-cols-2">
-                  <label className="block">
-                    <span className="text-sm font-medium text-slate-700">Patient</span>
-                    <select
-                      value={appointment.patientId}
-                      onChange={(e) => setAppointment({ ...appointment, patientId: e.target.value })}
-                      className="mt-2 w-full rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 outline-none focus:border-cyan-500 focus:ring-4 focus:ring-cyan-100"
-                      required
-                      disabled={loadingData}
-                    >
-                      <option value="" disabled>
-                        {loadingData ? "Loading patients..." : "Select patient"}
-                      </option>
-                      {patients.map((patient) => {
-                        const id = getPatientValue(patient);
-                        const name = getPatientLabel(patient);
-                        return (
-                          <option key={id || patient?.email || patient?.username || Math.random()} value={String(id)}>
-                            {name} {id ? `(${id})` : ""}
-                          </option>
-                        );
-                      })}
-                    </select>
-                  </label>
+                  {isPatient ? (
+                    <label className="block">
+                      <span className="text-sm font-medium text-slate-700">Patient</span>
+                      <input
+                        type="text"
+                        value={getPatientLabel(user) || "Logged in patient"}
+                        readOnly
+                        className="mt-2 w-full rounded-3xl border border-slate-200 bg-slate-100 px-4 py-3 text-slate-700 outline-none"
+                      />
+                    </label>
+                  ) : (
+                    <label className="block">
+                      <span className="text-sm font-medium text-slate-700">Patient</span>
+                      <select
+                        value={appointment.patientId}
+                        onChange={(e) => setAppointment({ ...appointment, patientId: e.target.value })}
+                        className="mt-2 w-full rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 outline-none focus:border-cyan-500 focus:ring-4 focus:ring-cyan-100"
+                        required
+                        disabled={loadingData}
+                      >
+                        <option value="" disabled>
+                          {loadingData ? "Loading patients..." : "Select patient"}
+                        </option>
+                        {patients.map((patient) => {
+                          const id = getPatientValue(patient);
+                          const name = getPatientLabel(patient);
+                          return (
+                            <option key={id || patient?.email || patient?.username || Math.random()} value={String(id)}>
+                              {name} {id ? `(${id})` : ""}
+                            </option>
+                          );
+                        })}
+                      </select>
+                    </label>
+                  )}
 
                   <label className="block">
                     <span className="text-sm font-medium text-slate-700">Appointment Date</span>

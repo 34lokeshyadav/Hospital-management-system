@@ -51,6 +51,14 @@ export const updateDoctor = async (id, doctor) => {
 };
 
 /**
+ * Delete a doctor
+ */
+export const deleteDoctor = async (id) => {
+  const response = await api.delete(`/doctors/${id}`);
+  return response.data;
+};
+
+/**
  * Get doctor by name
  */
 export const getDoctorByName = async (name) => {

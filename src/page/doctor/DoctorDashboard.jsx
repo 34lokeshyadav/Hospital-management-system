@@ -5,9 +5,8 @@ import Sidebar from "../../components/Sidebar/Sidebar";
 import Card from "../../components/Cards/Card";
 import Table from "../../components/Tables/Tables";
 import Chart from "../../components/Charts/Chart";
-import AIChat from "../../components/AIChat/AIChat";
 import { AuthContext } from "../../context/AuthContext";
-import { FaUserMd, FaCalendarAlt, FaNotesMedical, FaHeartbeat, FaClipboardList } from "react-icons/fa";
+import { FaUserMd, FaCalendarAlt, FaNotesMedical, FaClipboardList, FaFileMedical, FaCalendarCheck } from "react-icons/fa";
 
 export default function DoctorDashboard() {
   const navigate = useNavigate();
@@ -126,6 +125,32 @@ export default function DoctorDashboard() {
               </div>
             </section>
 
+            <section className="grid gap-6">
+              <div className="grid gap-6 lg:grid-cols-3">
+                <Card
+                  title="Appointment Management"
+                  value="Manage bookings"
+                  subtitle="Create, update, and monitor your clinic appointments."
+                  icon={<FaCalendarCheck />}
+                  accent="bg-cyan-500"
+                />
+                <Card
+                  title="Patient Records"
+                  value="Quick access"
+                  subtitle="View patient history, conditions, and chart notes."
+                  icon={<FaUserMd />}
+                  accent="bg-indigo-500"
+                />
+                <Card
+                  title="Prescription Management"
+                  value="Review plans"
+                  subtitle="Approve medications and manage refill requests."
+                  icon={<FaFileMedical />}
+                  accent="bg-emerald-500"
+                />
+              </div>
+            </section>
+
             <section className="grid gap-6 xl:grid-cols-[1.3fr_0.9fr] min-w-0">
               <div className="space-y-6 sticky top-20 self-start min-w-0">
                 <div className="grid gap-6 sm:grid-cols-3 min-w-0">
@@ -191,13 +216,24 @@ export default function DoctorDashboard() {
                 <div className="bg-white rounded-[2rem] p-6 shadow-lg border border-slate-200 min-w-0">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h2 className="text-xl font-semibold">AI Assistant</h2>
-                      <p className="mt-2 text-sm text-slate-500">Ask questions, see summaries, or plan your day.</p>
+                      <h2 className="text-xl font-semibold">Medical Reports Review</h2>
+                      <p className="mt-2 text-sm text-slate-500">Review the latest radiology and lab results.</p>
                     </div>
                   </div>
-                  <div className="mt-5">
-                    <AIChat />
-                  </div>
+                  <ul className="mt-6 space-y-4">
+                    <li className="rounded-3xl bg-slate-50 p-4">
+                      <p className="font-semibold">MRI scan - John Doe</p>
+                      <p className="text-sm text-slate-500">Awaiting approval for treatment recommendation.</p>
+                    </li>
+                    <li className="rounded-3xl bg-slate-50 p-4">
+                      <p className="font-semibold">Blood panel - Jane Smith</p>
+                      <p className="text-sm text-slate-500">Key indicators show improvement.</p>
+                    </li>
+                    <li className="rounded-3xl bg-slate-50 p-4">
+                      <p className="font-semibold">Cardiac report - Michael Lee</p>
+                      <p className="text-sm text-slate-500">Review changes and update prescription.</p>
+                    </li>
+                  </ul>
                 </div>
               </div>
             </section>

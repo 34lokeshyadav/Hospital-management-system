@@ -22,11 +22,20 @@ export const AuthProvider = ({ children }) => {
     const token = data?.token ?? data?.accessToken ?? data?.access_token;
     
     // Handle both cases: user object or fallback to basic user info
-    let user = data?.user ?? data?.data ?? null;
-    
-    // If backend returns user:null but token exists, create a minimal user object
+    let user = data?.user ?? data?.data ?? data ?? null;
+
+    if (user && typeof user === "object") {
+      if (user.token) delete user.token;
+      if (user.accessToken) delete user.accessToken;
+      if (user.access_token) delete user.access_token;
+    }
+
     if (!user && token) {
       user = { id: credentials.email, email: credentials.email };
+    }
+
+    if (user && !user.role && credentials.role) {
+      user.role = credentials.role;
     }
 
     if (!token) {

@@ -236,6 +236,16 @@ const Login = () => {
               </button>
             </div>
           </div>
+          <div className="mt-4 text-sm text-slate-500">
+            Need admin access?{' '}
+            <button
+              type="button"
+              onClick={() => navigate('/admin/login')}
+              className="font-semibold text-cyan-600 hover:text-cyan-500"
+            >
+              Admin Login
+            </button>
+          </div>
 
           {activeTab === "DOCTOR" ? (
             <>

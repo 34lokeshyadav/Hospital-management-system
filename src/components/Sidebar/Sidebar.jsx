@@ -1,10 +1,19 @@
 import { useContext } from "react";
-import { Link } from "react-router-dom";
-import { FaCog, FaTimes } from "react-icons/fa";
+import { Link, useNavigate } from "react-router-dom";
+import { FaCog, FaTimes, FaSignOutAlt } from "react-icons/fa";
 import { SidebarContext } from "../Layout/SidebarContext";
+import { AuthContext } from "../../context/AuthContext";
 
 export default function Sidebar({ role }) {
   const { sidebarOpen, closeSidebar } = useContext(SidebarContext);
+  const { logout } = useContext(AuthContext);
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    closeSidebar();
+    navigate("/login");
+  };
 
   return (
     <>
@@ -44,8 +53,12 @@ export default function Sidebar({ role }) {
           )}
           {role === "ADMIN" && (
             <>
-              <Link to="/admin/users" onClick={closeSidebar} className="block p-2 hover:bg-gray-700">Manage Users</Link>
-              <Link to="/admin/reports" onClick={closeSidebar} className="block p-2 hover:bg-gray-700">Reports</Link>
+              <Link to="/admin/dashboard" onClick={closeSidebar} className="block p-2 hover:bg-gray-700">Dashboard</Link>
+              <Link to="/admin/doctors" onClick={closeSidebar} className="block p-2 hover:bg-gray-700">Doctors</Link>
+              <Link to="/admin/patients" onClick={closeSidebar} className="block p-2 hover:bg-gray-700">Patients</Link>
+              <Link to="/admin/appointments" onClick={closeSidebar} className="block p-2 hover:bg-gray-700">Appointments</Link>
+              <Link to="/admin/profile" onClick={closeSidebar} className="block p-2 hover:bg-gray-700">Profile</Link>
+              <button type="button" onClick={handleLogout} className="mt-2 w-full text-left rounded-xl px-3 py-2 hover:bg-gray-700">Logout</button>
             </>
           )}
         </nav>

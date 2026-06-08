@@ -27,3 +27,11 @@ export const cancelAppointment = async (id) => {
   const response = await api.delete(`/appointment/delete/${id}`);
   return response.data;
 };
+
+/**
+ * Update appointment status
+ */
+export const updateAppointmentStatus = async (id, status) => {
+  const response = await api.put(`/appointment/${id}`, { appointmentStatus: status });
+  return response.data;
+};

@@ -31,3 +31,11 @@ export const updatePatient = async (id, patient) => {
   const response = await api.put(`/patients/${id}`, patient);
   return response.data;
 };
+
+/**
+ * Delete a patient
+ */
+export const deletePatient = async (id) => {
+  const response = await api.delete(`/patients/${id}`);
+  return response.data;
+};
